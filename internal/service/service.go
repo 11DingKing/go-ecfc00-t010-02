@@ -77,7 +77,10 @@ func (s *Service) ListGrids() []domain.Grid { return s.store.ListGrids() }
 // DispatchTask creates a task order for a grid. A grid may hold at most one
 // active task per time slot, so a second dispatch is rejected.
 func (s *Service) DispatchTask(gridID string, route []domain.RoutePoint) (domain.Task, error) {
-	g, _ := s.store.GetGrid(gridID)
+	g, err := s.store.GetGrid(gridID)
+	if err != nil {
+		return domain.Task{}, err
+	}
 	for _, t := range s.store.TasksByGrid(gridID) {
 		if isActive(t.Status) {
 			return domain.Task{}, ErrGridBusy
